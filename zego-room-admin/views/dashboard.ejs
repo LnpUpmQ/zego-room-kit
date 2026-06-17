@@ -1,0 +1,79 @@
+<% function fmtOnline(body) {
+  if (!body) return { code: "—", msg: "无响应", online: "—", status: "warn" };
+  var code = (body.Code === 0 || body.Code === "0") ? 0 : body.Code;
+  var data = body.Data || {};
+  var list = Array.isArray(data.UserCountList) ? data.UserCountList : [];
+  var hit = list.find(function (it) { return it && it.RoomId === roomId; }) || list[0];
+  var online = hit ? hit.UserCount : "—";
+  return {
+    code: code,
+    msg: body.Message || (body.raw ? body.raw : "—"),
+    online: online,
+    status: code === 0 ? "ok" : "err",
+  };
+}
+function fmtList(body) {
+  if (!body) return { code: "—", msg: "无响应", status: "warn" };
+  var code = (body.Code === 0 || body.Code === "0") ? 0 : body.Code;
+  return {
+    code: code,
+    msg: body.Message || (body.raw ? body.raw : "—"),
+    status: code === 0 ? "ok" : "err",
+  };
+}
+var numInfo = fmtOnline(online);
+var userInfo = fmtList(users);
+var streamInfo = fmtList(streams);
+var userData = (users && users.Data) || {};
+var streamData = (streams && streams.Data) || {};
+%>
+<div class="card">
+  <h2>在线</h2>
+  <p>AppId：<code><%= appId %></code> · Code：<code><%= numInfo.code %></code> · 在线人数：<code><%= numInfo.online %></code></p>
+  <% if (numInfo.status !== "ok") { %><p class="error">Code <%= numInfo.code %>：<%= numInfo.msg %></p><% } %>
+</div>
+
+<div class="card section">
+  <h2>用户</h2>
+  <% if (userInfo.status !== "ok") { %><p class="error">拉取用户失败：Code <%= userInfo.code %>：<%= userInfo.msg %></p><% } %>
+  <form method="post" action="/rooms/<%= roomId %>/kickout">
+    <table>
+      <tr><th></th><th>UserId</th><th>UserName</th></tr>
+      <% (userData.UserList || []).forEach(function(u){ %>
+        <tr>
+          <td><input type="checkbox" name="userIds" value="<%= u.UserId %>" /></td>
+          <td><%= u.UserId %></td>
+          <td><%= u.UserName %></td>
+        </tr>
+      <% }) %>
+    </table>
+    <label>踢人原因（可选）<input name="customReason" /></label>
+    <button type="submit" class="danger">踢出选中</button>
+  </form>
+</div>
+
+<div class="card section">
+  <h2>流</h2>
+  <% if (streamInfo.status !== "ok") { %><p class="error">拉取流失败：Code <%= streamInfo.code %>：<%= streamInfo.msg %></p><% } %>
+  <table>
+    <tr><th>StreamId</th><th>UserId</th><th>UserName</th><th>操作</th></tr>
+    <% (streamData.StreamList || []).forEach(function(s){ %>
+      <tr>
+        <td><%= s.StreamId %></td>
+        <td><%= s.UserId %></td>
+        <td><%= s.UserName %></td>
+        <td>
+          <form method="post" action="/rooms/<%= roomId %>/streams/<%= encodeURIComponent(s.StreamId) %>/delete" data-confirm="确定删除该流？" style="display:inline">
+            <input type="hidden" name="userId" value="<%= s.UserId %>" />
+            <button class="danger">删除流</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+  </table>
+</div>
+
+
+
+
+

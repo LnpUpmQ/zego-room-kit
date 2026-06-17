@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8" /><title>ZEGO 房间管理</title><link rel="stylesheet" href="/styles.css" /></head>
+<body>
+  <header>
+    <div><a href="/">ZEGO 房间管理</a> · 房间 <code><%= typeof roomId !== "undefined" ? roomId : "" %></code></div>
+    <form method="post" action="/logout"><button>退出</button></form>
+  </header>
+  <main>
+    <%- include("partials/flash", { flash }) %>
+    <%- body %>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<div class="card">
+  <form method="get" action="/audit">
+    <label>过滤房间 ID（可选）<input name="roomId" value="<%= roomId %>" /></label>
+    <label>条数 <input name="limit" value="50" inputmode="numeric" /></label>
+    <button type="submit">查询</button>
+  </form>
+</div>
+<div class="card">
+  <table>
+    <tr><th>时间</th><th>房间</th><th>Action</th><th>Code</th><th>成功</th><th>请求</th><th>响应</th></tr>
+    <% rows.forEach(function(r){ %>
+      <tr>
+        <td><%= r.created_at %></td>
+        <td><%= r.room_id %></td>
+        <td><%= r.action %></td>
+        <td><%= r.zego_code %></td>
+        <td><%= r.success ? "✅" : "❌" %></td>
+        <td><code><%= r.request %></code></td>
+        <td><code><%= r.response %></code></td>
+      </tr>
+    <% }) %>
+  </table>
+</div>

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8" /><title>登录 - ZEGO 房间管理</title><link rel="stylesheet" href="/styles.css" /></head>
+<body class="login-page">
+  <form method="post" action="/login" class="card">
+    <h1>ZEGO 房间管理</h1>
+    <p class="muted">凭据只保存在浏览器会话中，进程结束即清空。</p>
+    <% if (error) { %><div class="error"><%= error %></div><% } %>
+    <label>AppId<input name="appId" required inputmode="numeric" /></label>
+    <label>ServerSecret<input name="serverSecret" type="password" required /></label>
+    <button type="submit">登录</button>
+  </form>
+</body>
+</html>
